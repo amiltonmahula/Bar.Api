@@ -9,15 +9,6 @@ public class AuthController : ControllerBase
     private readonly IAuthService _authService;
 
     public AuthController(IAuthService authService) => _authService = authService;
-
-    /*[HttPost("Login")]
-    public async Task<IActionResult> LoginAsync([FromBody] LoginRequest request)
-    {
-        if(!ModelState.IsValid)
-        return BadRequest(ModelState.GetErrorMessages());
-
-        var login = await _authService.LoginAsync(request);
-    }*/
     
     [HttpPost("Register")]
     public async Task<IActionResult> RegisterAsync([FromBody] RegisterRequest request)
@@ -31,9 +22,9 @@ public class AuthController : ControllerBase
     }
 
     [HttpPost("Refresh")]
-    public async Task<IActionResult> Refresh ([FromBody] RefreshRequest request)
+    public async Task<IActionResult> RefreshAsync([FromBody] RefreshRequest request)
     {
-        var result = _authService.RefreshAsync(request.RefreshToken);
+        var result = await _authService.RefreshAsync(request.RefreshToken);
 
         return Ok(result);
     }

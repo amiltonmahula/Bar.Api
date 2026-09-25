@@ -18,8 +18,7 @@ public class AuthService : IAuthService
 
     public async Task<AuthResponse> LoginAsync(LoginRequest request)
     {
-        //await _repo.GetByPhoneAsync(request.PhoneOrEmail)??
-        var customer =  await _repo.GetByEmailAsync(request.PhoneOrEmail);
+        var customer =  await _repo.GetByEmailAsync(request.Email);
         if(customer == null ||!BCrypt.Net.BCrypt.Verify(request.Password, customer.PasswordHash))
             throw new UnauthorizedAccessException("Credenciais inválidas");
         if(!customer.IsActive) throw new Exception("Conta bloqueada");
@@ -46,18 +45,17 @@ public class AuthService : IAuthService
     public async Task<AuthResponse> RegisterAsync(RegisterRequest request)
     {
         // Validações que não podem faltar
-        //if(await _repo.GetByPhoneAsync(req.PhoneNumber)!= null) throw new Exception("Telefone já cadastrado");
-        if(request.BirthDate.AddYears(18) > DateTime.Today) throw new Exception("Precisa ser maior de 18 anos");
+        if(await _repo.GetByEmailAsync(request.Email)!= null) throw new Exception("Email já cadastrado");
+        //if(request.BirthDate.AddYears(18) > DateTime.Today) throw new Exception("Precisa ser maior de 18 anos");
 
         var customer = new Customer
         {
             Id = Guid.NewGuid(),
             FullName = request.FullName,
-            PhoneNumber = request.PhoneNumber,
-            BirthDate = request.BirthDate,
             // Usando Bcrypt para que não seja posivel ver a passe no banco  
             PasswordHash = BCrypt.Net.BCrypt.HashPassword(request.Password), 
-            IsActive = true
+            IsActive = true,
+            Role = ERole.Cliente 
         };
 
         var tokens = GenerateTokens(customer);

@@ -6,7 +6,7 @@ public record AuthResponse
     public string Role { get; init; } = null!;
     public DateTime AccessTokenExpiresAt { get; init; }
 
-    public AuthResponse(string access, string refresh, Guid id, string role = "Customer")
+    public AuthResponse(string access, string refresh, Guid id, string role = "Cliente")
     {
         AccessToken = access;
         RefreshToken = refresh;

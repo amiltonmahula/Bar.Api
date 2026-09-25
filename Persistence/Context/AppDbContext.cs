@@ -11,11 +11,11 @@ public class AppDbContext : DbContext
 
     protected override void OnConfiguring(DbContextOptionsBuilder optionbuilder)
     {
-        optionbuilder.UseSqlite("Data Source = Policia.sqlite");
+        optionbuilder.UseSqlite("Data Source=Banco.sqlite");
         base.OnConfiguring(optionbuilder);
     }
 
-    protected override void OnModelCreating(ModelBuilder builder)
+    /*protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
 
@@ -23,24 +23,11 @@ public class AppDbContext : DbContext
         builder.Entity<Category>().HasKey(p => p.Id);
         builder.Entity<Category>().Property(p => p.Name)
                                   .IsRequired()
-                                  .HasMaxLength(50);
+                                  .HasMaxLength(20);
         builder.Entity<Category>().HasMany(p => p.Products)
                                   .WithOne(p => p.Category)
                                   .HasForeignKey(p => p.Category.Id);
-        builder.Entity<Category>().HasData
-        (   
-            new Category()
-            {
-                Name = "Alcool",
-                Id = 100
-            },
-
-            new Category()
-            {
-                Name = "Bebida",
-                Id = 102
-            }
-        );
+        
         //Propiedades da tabela de Produtos
         builder.Entity<Product>().ToTable("Produtos");
         builder.Entity<Product>().HasKey(p => p.Id);
@@ -55,14 +42,11 @@ public class AppDbContext : DbContext
 
         builder.Entity<Customer>().ToTable("Usuario");
         builder.Entity<Customer>().HasKey(p => p.Id);
-        builder.Entity<Customer>().Property(p => p.PhoneNumber)
-                                  .IsRequired() 
-                                  .HasMaxLength(9);
         builder.Entity<Customer>().Property(p => p.PasswordHash)    
                                   .IsRequired()
                                   .HasMaxLength(12);
         builder.Entity<Customer>().Property(p => p.FullName)
                                   .IsRequired()
                                   .HasMaxLength(30);
-    }
+    }*/
 }
