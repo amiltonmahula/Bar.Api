@@ -2,12 +2,14 @@ using Microsoft.EntityFrameworkCore;
 public class AppDbContext : DbContext
 {
     public AppDbContext(DbContextOptions<AppDbContext> options) : base (options){}
-    
-    public DbSet<Category> Categories { get; set; }
 
     public DbSet<Product> Products { get; set; }
 
     public DbSet<Customer> Customers { get; set; }
+
+    public DbSet<Notification> Notifications { get; set; }
+
+    public DbSet<UserNotification> UserNotifications { get; set; }
 
     protected override void OnConfiguring(DbContextOptionsBuilder optionbuilder)
     {
@@ -48,5 +50,15 @@ public class AppDbContext : DbContext
         builder.Entity<Customer>().Property(p => p.FullName)
                                   .IsRequired()
                                   .HasMaxLength(30);
+
+                                  
+        builder.Entity<Notification>().ToTable("Usuario");
+        builder.Entity<Notification>().HasKey(p => p.Id);
+        builder.Entity<Notification>().Property(p => p.Title)    
+                                  .IsRequired()
+                                  .HasMaxLength(12);
+        builder.Entity<Notification>().Property(p => p.Message)
+                                  .IsRequired()
+                                  .HasMaxLength(100);
     }*/
 }

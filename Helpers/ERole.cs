@@ -2,6 +2,6 @@ public enum ERole
 {
     Cliente = 0,
     
-    Admin = 2
+    Admin = 1
 
 }

@@ -18,45 +18,51 @@ public class AuthService : IAuthService
 
     public async Task<AuthResponse> LoginAsync(LoginRequest request)
     {
-        var customer =  await _repo.GetByEmailAsync(request.Email);
-        if(customer == null ||!BCrypt.Net.BCrypt.Verify(request.Password, customer.PasswordHash))
+        var customer =  await _repo.GetByEmailAsync(request.Email.Trim().ToLower());
+        if(customer is null ||!BCrypt.Net.BCrypt.Verify(request.Password, customer.PasswordHash))
             throw new UnauthorizedAccessException("Credenciais inválidas");
         if(!customer.IsActive) throw new Exception("Conta bloqueada");
 
         var tokens = GenerateTokens(customer);
         customer.RefreshToken = tokens.RefreshToken;
-        customer.RefreshTokenExpiry = DateTime.UtcNow.AddDays(25);
+        customer.RefreshTokenExpiry = DateTime.UtcNow.AddDays(30);
         _repo.Update(customer);
+        await _unitOfWork.CompleteAsync();
         return tokens;
     }
 
     public async Task<AuthResponse> RefreshAsync(string refreshToken)
     {
         var customer = await _repo.GetByRefreshTokenAsync(refreshToken);
-        if(customer == null || customer.RefreshTokenExpiry < DateTime.UtcNow) throw new UnauthorizedAccessException("Refresh inválido");
+        if(customer == null || customer.RefreshTokenExpiry < DateTime.UtcNow) 
+        throw new UnauthorizedAccessException("Refresh inválido");
 
         var tokens = GenerateTokens(customer);
         customer.RefreshToken = tokens.RefreshToken;
         customer.RefreshTokenExpiry = DateTime.UtcNow.AddDays(15);
+        
+        await _unitOfWork.CompleteAsync();
         
         return tokens;
     }
 
     public async Task<AuthResponse> RegisterAsync(RegisterRequest request)
     {
-        // Validações que não podem faltar
-        if(await _repo.GetByEmailAsync(request.Email)!= null) throw new Exception("Email já cadastrado");
-        //if(request.BirthDate.AddYears(18) > DateTime.Today) throw new Exception("Precisa ser maior de 18 anos");
-
+        // Validação que não pode faltar
+        if(await _repo.GetByEmailAsync(request.Email) is not null) throw new Exception("Email já cadastrado");
+       
         var customer = new Customer
         {
             Id = Guid.NewGuid(),
             FullName = request.FullName,
-            // Usando Bcrypt para que não seja posivel ver a passe no banco  
-            PasswordHash = BCrypt.Net.BCrypt.HashPassword(request.Password), 
+            Email = request.Email.Trim().ToLower(),
+            PasswordHash = BCrypt.Net.BCrypt.HashPassword(request.Password),
             IsActive = true,
-            Role = ERole.Cliente 
+            CreatedAt = DateTime.UtcNow,
+            Role = ERole.Cliente,
+            Sexo = request.Sexo
         };
+        
 
         var tokens = GenerateTokens(customer);
         customer.RefreshToken = tokens.RefreshToken;

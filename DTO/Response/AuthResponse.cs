@@ -6,12 +6,12 @@ public record AuthResponse
     public string Role { get; init; } = null!;
     public DateTime AccessTokenExpiresAt { get; init; }
 
-    public AuthResponse(string access, string refresh, Guid id, string role = "Cliente")
+    public AuthResponse(string access, string refresh, Guid id)
     {
         AccessToken = access;
         RefreshToken = refresh;
         CustomerId = id;
-        Role = role;
+        Role = ERole.Cliente.ToString();
         AccessTokenExpiresAt = DateTime.UtcNow.AddMinutes(15);
     }
 }

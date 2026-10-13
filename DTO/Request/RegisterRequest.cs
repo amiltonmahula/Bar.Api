@@ -4,12 +4,7 @@ public record RegisterRequest
     [Required(ErrorMessage = "Nome obrigatório")]
     [MinLength(3, ErrorMessage = "Nome muito curto")]
     public string FullName { get; init; } = null!;
-
-    /*[Required]
-    [Phone]
-    [RegularExpression(@"^\+2449\d{8}$", ErrorMessage = "Telefone deve ser +2449XXXXXXXX")]
-    public string PhoneNumber { get; init; } = null!;*/
-
+    [Required]
     [EmailAddress(ErrorMessage = "Email inválido")]
     public string? Email { get; init; }
 
@@ -20,6 +15,9 @@ public record RegisterRequest
     [Required]
     [Compare("Password", ErrorMessage = "Senhas não coincidem")]
     public string ConfirmPassword { get; init; } = null!;
+
+    [Required(ErrorMessage = "Informe o sexo")]
+    public ESexo Sexo { get; init; }
     
     //public bool AcceptTerms { get; init; } = false;
 }
